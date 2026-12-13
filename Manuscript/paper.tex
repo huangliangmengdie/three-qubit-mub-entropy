@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+\def\fieldname{Quantum information}
+\def\shorttitle{Research note\quad/\quad Draft}
+\input{Manuscript/preamble}
+\begin{document}
+\heading{Shannon uncertainty for nine three-qubit bases}{Research note on a certified interval and an explicit perturbation}
+Use $K=\F_2[X]/(X^3+X+1)$, with the low bit of the polynomial label
+defining $\chi(x)=(-1)^{x_0}$. Take the computational basis and eight
+transformed amplitude vectors
+\[
+ v^t_j=8^{-1/2}\sum_i\chi(ij)p_t(i)v_i,\qquad
+ p_t(i+l)=p_t(i)p_t(l)\chi(til),\quad p_t(0)=1.
+\]
+The phases are quadratic refinements. Changing one by a character
+only permutes outcomes. For a pure state write $p_{bj}=|v^b_j|^2$,
+including $v^\infty=v$. Write $H$ for the sum of the nine Shannon
+entropies in bits, using $0\log 0=0$. For mixed states use the same
+measurements with the Born probabilities.
+\begin{theorem}
+The minimum $h$ over density matrices satisfies
+\[
+ \boxed{20.6799<h<20.9962714.}
+\]
+Moreover $H(\rho)\ge h+(1-\Tr(\rho^2))/\ln2$. Every minimizer is pure.
+The exact value of $h$ remains open.
+\end{theorem}
+\section*{An upper witness}
+Write $v(s)=(w+s u)/\sqrt{12+8s+20s^2}$ for real $s$, where
+\begin{align*}
+ w&=(1-i,0,-1+i,0,-1+i,2,-1-i,0),\\
+ u&=(1-i,-2,-1+i,-2,1-i,0,-1-i,-2i).
+\end{align*}
+After multiplying the probabilities by $12+8s+20s^2$, the nine rows
+have the following profiles up to permutations, with superscripts in
+brackets indicating repetition.
+\begin{align*}
+ 7\text{ rows} &: \quad (2(1+s)^2)^{[3]},\quad 2(1-s)^2,\quad4,\quad(4s^2)^{[3]},\\
+ 2\text{ rows} &: \quad (1+s^2)^{[7]},\quad 5+8s+13s^2 .
+\end{align*}
+These identities follow by expanding the squared moduli, as implemented
+in \lean{PathData.lean} and \lean{Path.lean}. At $s=1/1000$ the entropy
+sum lies between $20.996271375766$ and $20.996271375767$ bits by
+the rational intervals in \lean{Verification/path.py}. The formal
+upper bound uses the slightly wider endpoint $20.9962714$.
+At $s=0$ we obtain a Pauli SIC fiducial, with all 63 nonidentity
+Pauli expectations of squared magnitude $1/9$. Its entropy sum is
+$9\log_2 3+26/3-(5/6)\log_2 5$, strictly larger.
+\newpage
+\section*{A lower bound from five copies}
+For pure states put $P_k=8^{k-1}\sum_{b,j}p_{bj}^k$. Orthogonality
+of the Pauli operators gives $\sum_{b,j}p_{bj}^2=2$.
+The additional moment inequality used here is
+\[
+ 31817357 P_3-5263746 P_4+312759 P_5\ge713284239 .
+\]
+The certificate in \lean{EntropyMoment.lean} averages balanced monomials
+of bidegree $(5,5)$ under transformations preserving the nine bases.
+The transformations permute the signed Pauli coordinates, so their
+orbit of rays is finite. The first two elementary symmetric functions
+of the two five-tuples must agree for the averaged moment to survive
+the phase symmetries. Permutations, affine relabellings, squaring in the
+field and conjugation reduce the real moments to 40 coordinates.
+In these coordinates a positive multiple of the difference between the
+two sides is the sum of 17 positively weighted squared moduli of
+quintics after averaging, up to 31 linear Walsh identities. The exact
+vectors are supplied in \lean{entropy.json} and \lean{orbits.json}.
+The independent expansion is in \lean{entropy\_moment.py}.
+
+For $z=8p$ let $A=1.35848384$, $B=-12658539/6826960$, $L=54615680$ and
+\[
+ g(z)=\ln z+A+Bz+(31817357z^2-5263746z^3+312759z^4)/L .
+\]
+Then $zg'(z)=\prod_a(1-z/a)$ for
+$a=112/93,73/38,167/59,20/3$. On $(0,8]$ it suffices to check
+$g\le0$ at the first and third roots and at 8. At each such $z$,
+write $y=\ln z-g(z)$, a positive rational. Direct substitution gives
+$z\le\sum_{k=0}^{29} y^k/k!\le e^y$. Multiplying the resulting
+minorant for $-\ln(8p)$ by $p$ and summing gives
+\[
+ H\ge27+\frac{9A+16B+713284239/L}{\ln2}>20.6799.
+\]
+The boundary $p=0$ follows by continuity. The pure minimum is attained
+by compactness.
+
+For the mixed extension, the function $-\sum_j p_j\ln p_j+\sum_jp_j^2$
+is concave on the probability simplex. Indeed for tangent vectors $x$,
+$\sum x_j^2/p_j\ge(\sum|x_j|)^2\ge 2\sum x_j^2$, using $\sum x_j=0$.
+Apply concavity to a spectral decomposition and use the complete-basis
+collision identity $\sum p_{bj}^2=1+\Tr(\rho^2)$. This proves the purity
+correction. The precise statements are in \lean{EntropyFive.lean} and
+\lean{Mixed.lean}. For context see Wu, Yu and M{\o}lmer,
+\emph{Entropic uncertainty relation for mutually unbiased bases},
+\Arx{0811.2298}, Theorem~2.
+\provenance
+\end{document}
